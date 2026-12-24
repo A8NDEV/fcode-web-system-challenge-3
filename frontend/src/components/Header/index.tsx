@@ -175,6 +175,8 @@ const Header = () => {
         </div>
 
         <button
+          id="menu-button"
+          aria-label="Menu"
           onClick={() => setShowMobileMenu(!showMobileMenu)}
           className="ml-auto flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-all hover:bg-gray-100 lg:hidden"
         >

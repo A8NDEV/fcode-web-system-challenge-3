@@ -36,10 +36,10 @@ const MainLayout = () => {
   }, [isLoading, location.pathname]);
 
   useLayoutEffect(() => {
-    if (Helper.hasRole(user.roles, USER_ROLE.CANDIDATE) && isLogin) {
-      startTour();
+    if (location.pathname === '/' && Helper.hasRole(user.roles, USER_ROLE.CANDIDATE) && isLogin) {
+      return startTour();
     }
-  }, [isLogin, user.roles]);
+  }, [isLogin, user.roles, location.pathname]);
 
   ScrollToTop();
 
