@@ -6,9 +6,8 @@ import ErrorBoundary from '~/components/ErrorBoundary';
 import Footer from '~/components/Footer';
 import Header from '~/components/Header';
 import ScrollToTop from '~/components/ScrollToTop';
-import { USER_ROLE } from '~/constants/enums';
 import useAuth from '~/hooks/useAuth';
-import Helper from '~/utils/helper';
+import type { RoleType } from '~/types/user.types';
 import LocalStorage from '~/utils/localstorage';
 
 const MainLayout = () => {
@@ -36,9 +35,10 @@ const MainLayout = () => {
   }, [isLoading, location.pathname]);
 
   useLayoutEffect(() => {
-    if (location.pathname === '/' && Helper.hasRole(user.roles, USER_ROLE.CANDIDATE) && isLogin) {
-      return startTour();
-    }
+    if (location.pathname !== '/' || !isLogin) return;
+    // cùng cách chọn vai trò với trang chủ
+    const stored = LocalStorage.getItem('role') as RoleType;
+    return startTour(user.roles.includes(stored) ? stored : user.roles[0]);
   }, [isLogin, user.roles, location.pathname]);
 
   ScrollToTop();

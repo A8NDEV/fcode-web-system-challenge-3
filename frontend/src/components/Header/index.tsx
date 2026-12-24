@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import { hasTour, resetTour } from '~/components/AnimatedTour';
 import { USER_ROLE } from '~/constants/enums';
 import useAuth from '~/hooks/useAuth';
 import type { RoleType } from '~/types/user.types';
@@ -35,7 +36,7 @@ const Header = () => {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const showAgainInstruction = () => {
-    LocalStorage.removeItem('isInstruction');
+    resetTour(currentRole);
 
     window.location.href = '/';
   };
@@ -118,7 +119,7 @@ const Header = () => {
             <>
               {user.roles.length >= 2 && (
                 <Select value={currentRole} onValueChange={(value) => handleSwitchRole(value as RoleType)}>
-                  <SelectTrigger className="w-[140px]">
+                  <SelectTrigger className="w-[140px]" data-tour="role-switch">
                     <SelectValue placeholder="Chọn quyền" />
                   </SelectTrigger>
                   <SelectContent>
@@ -155,8 +156,10 @@ const Header = () => {
                       />
                     </div>
                   </div>
-                  {Helper.hasRole(user.roles, USER_ROLE.CANDIDATE) && (
+                  {hasTour(currentRole) && (
                     <button
+                      aria-label="Xem lại hướng dẫn"
+                      title="Xem lại hướng dẫn"
                       className="hover:border-primary hover:bg-primary/5 hover:text-primary flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 shadow-xs transition-all"
                       onClick={showAgainInstruction}
                     >

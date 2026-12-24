@@ -36,8 +36,14 @@ const Team = ({ team }: { team: TeamType }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ShowTopic urlPdf={team.topic.filePath} name={team.topic.title} />
-            {settings?.CHOICE_LEADER && <ChoiceLeader team={team} />}
-            <NoteTeam note={team.mentorNote || ''} teamId={team.id} />
+            {settings?.CHOICE_LEADER && (
+              <div data-tour="choose-leader">
+                <ChoiceLeader team={team} />
+              </div>
+            )}
+            <div data-tour="team-note">
+              <NoteTeam note={team.mentorNote || ''} teamId={team.id} />
+            </div>
 
             {/* <Link to={`/mentor/team/${team.id}`}>
                             <Button
@@ -51,7 +57,7 @@ const Team = ({ team }: { team: TeamType }) => {
                         </Link> */}
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" data-tour="mentor-table">
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>

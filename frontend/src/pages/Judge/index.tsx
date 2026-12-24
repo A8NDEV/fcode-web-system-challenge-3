@@ -34,7 +34,7 @@ const JudgePage = () => {
                 <Notification />
             </section> */}
 
-      <section className="col-span-1 lg:col-span-8" id="members">
+      <section className="col-span-1 lg:col-span-8" id="members" data-tour="judge-rooms">
         <div className="overflow-hidden rounded-lg border border-gray-200/70 bg-white shadow-xs transition-all">
           <div className="border-b border-gray-200/70 bg-linear-to-r from-gray-50/80 to-white px-5 py-4 sm:px-6 sm:py-5">
             <h2 className="text-base font-semibold tracking-tight text-gray-900 sm:text-lg">DANH SÁCH CHẤM</h2>
@@ -52,18 +52,18 @@ const JudgePage = () => {
                   <th className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
                     Nhóm
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
+                  <th data-tour="judge-room" className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
                     Phòng
                   </th>
 
-                  <th className="hidden px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5 md:table-cell">
+                  <th data-tour="judge-time" className="hidden px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5 md:table-cell">
                     Bắt đầu
                   </th>
 
-                  <th className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
+                  <th data-tour="judge-meet" className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
                     Google Meet
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
+                  <th data-tour="judge-action" className="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
                     Thao tác
                   </th>
                 </tr>

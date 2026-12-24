@@ -23,10 +23,14 @@ const MentorPage = () => {
       <section className="mb-6 sm:mb-8">
         <WelcomePartition />
       </section>
-      <section>
+      <section data-tour="mentor-notes">
         <Notification />
       </section>
-      <section className="col-span-1 space-y-10 lg:col-span-8" id="members">
+      <section
+        className="col-span-1 space-y-10 lg:col-span-8"
+        id="members"
+        data-tour={teams ? 'mentor-teams' : undefined}
+      >
         {teams && teams.result.length === 0 && (
           <p className="text-center text-lg font-medium">Hiện tại bạn chưa được phân công làm mentor cho nhóm nào.</p>
         )}
