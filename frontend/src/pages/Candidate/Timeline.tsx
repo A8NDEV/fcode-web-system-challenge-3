@@ -5,45 +5,49 @@ import Helper from '~/utils/helper';
 const Timeline = () => {
   const timelineData = [
     {
-      startDate: '2026-01-05T00:00:00Z',
-      endDate: '2026-01-05T23:59:59Z',
-      description: 'Thông báo (thể lệ/ đề tài/ mentors/ danh sách nhóm) trên Discord.',
+      startDate: '2026-12-23T00:00:00Z',
+      endDate: '2026-12-23T23:59:59Z',
+      description: 'Thông báo mentor và danh sách nhóm.',
     },
     {
-      startDate: '2026-01-05T00:00:00Z',
-      endDate: '2026-01-23T23:59:59Z',
-      description: 'Thời gian thí sinh chuẩn bị.',
+      startDate: '2026-12-26T00:00:00Z',
+      endDate: '2026-12-26T23:59:59Z',
+      description: 'Thông báo đề tài và thể lệ.',
     },
     {
-      startDate: '2026-01-12T00:00:00Z',
-      endDate: '2026-01-15T23:59:59Z',
-      description: 'Mở form đăng ký thuyết trình thử và chính thức (chọn thời gian và nộp sản phẩm).',
-    },
-
-    {
-      startDate: '2026-01-16T00:00:00Z',
-      endDate: '2026-01-16T23:59:59Z',
-      description: 'Thông báo thời gian thuyết trình thử cho các nhóm đã đăng ký trên Discord.',
+      startDate: '2026-12-26T00:00:00Z',
+      endDate: '2027-01-20T23:59:59Z',
+      description: 'Thời gian thí sinh thực hiện sản phẩm.',
     },
     {
-      startDate: '2026-01-16T00:00:00Z',
-      endDate: '2026-01-16T23:59:59Z',
-      description: 'Thông báo phòng và thời gian thuyết trình chính thức cho các nhóm trên Discord.',
+      startDate: '2026-12-30T00:00:00Z',
+      endDate: '2026-12-30T23:59:59Z',
+      description: 'Mở form đăng ký thuyết trình thử và chính thức.',
     },
     {
-      startDate: '2026-01-17T00:00:00Z',
-      endDate: '2026-01-21T23:59:59Z',
+      startDate: '2027-01-13T00:00:00Z',
+      endDate: '2027-01-13T23:59:59Z',
+      description: 'Hạn nộp sản phẩm lần 1.',
+    },
+    {
+      startDate: '2027-01-16T00:00:00Z',
+      endDate: '2027-01-17T23:59:59Z',
       description: 'Thời gian thuyết trình thử.',
     },
     {
-      startDate: '2026-01-24T00:00:00Z',
-      endDate: '2026-01-31T23:59:59Z',
+      startDate: '2027-01-20T00:00:00Z',
+      endDate: '2027-01-20T23:59:59Z',
+      description: 'Hạn nộp sản phẩm lần 2 (bản hoàn chỉnh).',
+    },
+    {
+      startDate: '2027-01-24T00:00:00Z',
+      endDate: '2027-01-25T23:59:59Z',
       description: 'Thời gian thuyết trình chính thức.',
     },
     {
-      startDate: '2026-02-01T00:00:00Z',
-      endDate: '2026-02-02T23:59:59Z',
-      description: 'Nhận kết quả Challenge 3 từ CLB.',
+      startDate: '2027-01-26T00:00:00Z',
+      endDate: '2027-01-26T23:59:59Z',
+      description: 'Gửi mail kết quả hoàn thành Vòng 3.',
     },
   ];
 

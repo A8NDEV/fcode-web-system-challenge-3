@@ -16,32 +16,22 @@ const Notification = () => {
             <li className="flex items-start gap-2 text-sm text-gray-700">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-500"></span>
               <span>
-                Thời gian nộp sản phẩm mở từ <span className="font-semibold">13/01/2026</span> đến{' '}
-                <span className="font-semibold text-red-600">23h59 ngày 22/01/2026</span>.
+                Nộp sản phẩm <span className="font-semibold">lần 1</span> chậm nhất ngày <span className="font-semibold">13/01/2027</span>.
               </span>
             </li>
 
             <li className="flex items-start gap-2 text-sm text-gray-700">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-500"></span>
               <span>
-                Các nhóm <span className="font-semibold">đăng ký Present thử</span> cần nộp sản phẩm ít nhất 1 lần trước
-                ngày <span className="font-semibold">16/01/2026</span>.
+                Nộp sản phẩm <span className="font-semibold">lần 2</span> (bản hoàn chỉnh) chậm nhất ngày <span className="font-semibold text-red-600">20/01/2027</span>. Sau khi
+                thuyết trình thử, nhóm được nộp lại bản hoàn chỉnh.
               </span>
             </li>
 
             <li className="flex items-start gap-2 text-sm text-gray-700">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-500"></span>
               <span>
-                Các nhóm <span className="font-semibold">không đăng ký Present thử</span> cần nộp sản phẩm ít nhất 1 lần
-                trước ngày <span className="font-semibold">20/01/2026</span>.
-              </span>
-            </li>
-
-            <li className="flex items-start gap-2 text-sm text-gray-700">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-500"></span>
-              <span>
-                Số lần nộp <span className="font-semibold">không giới hạn</span>, BTC chỉ tính{' '}
-                <span className="font-semibold">lần nộp cuối cùng</span> của nhóm (Chỉ có{' '}
+                Số lần nộp <span className="font-semibold">không giới hạn</span>, BTC chỉ tính <span className="font-semibold">lần nộp cuối cùng</span> của nhóm (Chỉ có{' '}
                 <span className="font-semibold">Leader</span> mới được phép nộp).
               </span>
             </li>

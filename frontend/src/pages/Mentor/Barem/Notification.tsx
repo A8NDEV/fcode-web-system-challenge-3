@@ -39,7 +39,7 @@ const Notification = () => {
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-500"></span>
               <span>
                 <span className="font-semibold text-red-600">Thời hạn:</span> Hoàn thành việc chấm điểm và điền đầy đủ
-                thông tin <span className="font-semibold">trước ngày 24/01/2026</span>.
+                thông tin <span className="font-semibold">trước ngày 24/01/2027</span>.
               </span>
             </li>
             <li className="flex items-center gap-2 text-sm text-gray-700">
