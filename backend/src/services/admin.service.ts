@@ -25,11 +25,7 @@ class AdminService {
       }),
     );
 
-    return usersWithScore.sort((a, b) => {
-      if (a.total === null) return 1;
-      if (b.total === null) return -1;
-      return b.total - a.total;
-    });
+    return usersWithScore;
   };
 
   public getUserById = async (userId: string) => {

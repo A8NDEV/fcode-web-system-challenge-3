@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Medal, Trophy } from 'lucide-react';
 import AdminApi from '~/api-requests/admin.requests';
 import BadgeRole from '~/components/BadgeRole';
 import Loading from '~/components/Loading';
@@ -73,7 +72,7 @@ const UsersPage = () => {
               return (
                 <tr key={user.id} className="transition-colors hover:bg-gray-50/50">
                   <td className="px-4 py-3.5 text-sm font-medium whitespace-nowrap sm:px-6 sm:py-4">
-                    <BadgeWinner rank={index + 1} />
+                    {index + 1}
                   </td>
                   <td className={`px-4 py-3.5 text-sm whitespace-nowrap text-gray-700 sm:px-6 sm:py-4`}>
                     <div className="flex items-center gap-2">{user.fullName}</div>
@@ -185,49 +184,6 @@ const UsersPage = () => {
         <TabsContent value="JUDGE">{renderTable(filterUsersByRole('JUDGE'))}</TabsContent>
         <TabsContent value="ADMIN">{renderTable(filterUsersByRole('ADMIN'))}</TabsContent>
       </Tabs>
-    </div>
-  );
-};
-const BadgeWinner = ({ rank }: { rank: number }) => {
-  const rankConfig: Record<
-    number,
-    {
-      container: string;
-      icon: React.ReactNode;
-      textColor: string;
-    }
-  > = {
-    1: {
-      container: 'bg-gradient-to-br from-amber-100 to-amber-200 border-amber-300 shadow-amber-100',
-      icon: <Trophy className="h-4 w-4 text-amber-600" />,
-      textColor: 'text-amber-700',
-    },
-    2: {
-      container: 'bg-gradient-to-br from-slate-100 to-slate-200 border-slate-300 shadow-slate-100',
-      icon: <Medal className="h-4 w-4 text-slate-500" />,
-      textColor: 'text-slate-600',
-    },
-    3: {
-      container: 'bg-gradient-to-br from-orange-100 to-orange-200 border-orange-300 shadow-orange-100',
-      icon: <Medal className="h-4 w-4 text-orange-600" />,
-      textColor: 'text-orange-700',
-    },
-  };
-
-  const config = rankConfig[rank];
-
-  if (!config) {
-    return <div className="flex h-8 w-8 items-center justify-center font-semibold text-gray-400">{rank}</div>;
-  }
-
-  return (
-    <div
-      className={`flex h-9 w-9 cursor-default items-center justify-center rounded-xl border shadow-sm transition-transform hover:scale-110 ${config.container} `}
-    >
-      <div className="flex flex-col items-center leading-none">
-        {config.icon}
-        <span className={`text-[10px] font-bold ${config.textColor}`}>{rank}</span>
-      </div>
     </div>
   );
 };

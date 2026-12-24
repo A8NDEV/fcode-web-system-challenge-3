@@ -38,7 +38,7 @@ class AdminRepository {
       },
 
       orderBy: {
-        createdAt: 'desc',
+        createdAt: 'asc',
       },
     });
   };
