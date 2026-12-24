@@ -8,7 +8,9 @@ import { Button } from '~/components/ui/button';
 import type { AdminRoomType } from '~/types/admin.types';
 import Helper from '~/utils/helper';
 import Notification from '~/utils/notification';
+import { privateApi } from '~/utils/axiosInstance';
 import AddJudgeDialog from './AddJudgeDialog';
+import RoomDialog from './RoomDialog';
 
 const RoomsPage = () => {
   const queryClient = useQueryClient();
@@ -47,6 +49,16 @@ const RoomsPage = () => {
     },
   });
 
+  const deleteRoomMutation = useMutation({
+    mutationFn: (roomId: string) => privateApi.delete(`/admin/rooms/${roomId}`),
+    onSuccess: () => {
+      Notification.success({ text: 'Đã xóa phòng!' });
+      setExpandedRoomId(null);
+      queryClient.invalidateQueries({ queryKey: ['admin', 'rooms'] });
+    },
+    onError: () => Notification.error({ text: 'Xóa phòng thất bại!' }),
+  });
+
   const handleRemoveJudge = (judgeName: string, judgeRoomId: string) => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa giám khảo "${judgeName}" khỏi phòng chấm này không?`)) {
       removeJudgeMutation.mutate(judgeRoomId);
@@ -62,7 +74,14 @@ const RoomsPage = () => {
   return (
     <div className="container mx-auto py-6">
       <div className="overflow-hidden rounded-lg border border-gray-200/70 bg-white shadow-xs">
+        <div className="flex items-center justify-between border-b border-gray-200/70 px-5 py-4">
+          <h1 className="text-base font-semibold text-gray-900 sm:text-lg">Phòng chấm</h1>
+          <RoomDialog />
+        </div>
         <div className="divide-y divide-gray-200/60">
+          {rooms?.length === 0 && (
+            <p className="px-5 py-10 text-center text-sm text-gray-500">Chưa có phòng nào. Bấm "Tạo phòng" để thêm.</p>
+          )}
           {rooms?.map((room: AdminRoomType) => {
             const isExpanded = expandedRoomId === room.id;
             const detail = isExpanded ? roomDetail : null;
@@ -70,7 +89,7 @@ const RoomsPage = () => {
 
             return (
               <div key={room.id} className="px-5 py-5 hover:bg-gray-50/30">
-                <div className="mb-3 flex items-start justify-between">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="mb-2 flex flex-col gap-2 text-sm font-medium">
                       <h2 className="text-base font-medium tracking-tight text-gray-900">
@@ -86,7 +105,10 @@ const RoomsPage = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <span className="text-xs font-semibold text-gray-700">
+                        {room.roomNumber} · Thuyết trình {room.presentPhase === 'OFFICIAL' ? 'chính thức' : 'thử'}
+                      </span>
                       <div className="flex items-center gap-1 text-xs" style={{ color }}>
                         <Clock className="h-3.5 w-3.5" />
                         <span className="font-bold">{text}</span>
@@ -107,6 +129,20 @@ const RoomsPage = () => {
                   </div>
                   <div className="flex gap-2">
                     <AddJudgeDialog roomId={room.id} />
+                    <RoomDialog room={room} />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-red-600"
+                      disabled={deleteRoomMutation.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Xóa phòng "${room.roomNumber}" của nhóm ${room.team?.group}?`)) {
+                          deleteRoomMutation.mutate(room.id);
+                        }
+                      }}
+                    >
+                      Xóa
+                    </Button>
                     <button
                       onClick={() => toggleRoom(room.id)}
                       className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
