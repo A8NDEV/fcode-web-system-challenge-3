@@ -168,7 +168,7 @@ export interface AdminTeamType {
   id: string;
   group: number;
   name: string | null;
-  leaderId: string;
+  leaderId: string | null;
   topicId: string;
   mentorNote: string | null;
   candidates: AdminCandidateType[];
@@ -185,7 +185,7 @@ export interface AdminTeamType {
   };
   leader: {
     id: string;
-  };
+  } | null;
   topic: {
     id: string;
     title: string;
