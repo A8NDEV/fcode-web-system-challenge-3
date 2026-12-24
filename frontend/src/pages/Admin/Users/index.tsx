@@ -8,6 +8,8 @@ import type { AdminUserType } from '~/types/admin.types';
 import type { RoleType } from '~/types/user.types';
 import Helper from '~/utils/helper';
 import AddUserDialog from './AddUserDialog';
+import EditUserDialog from './EditUserDialog';
+import ImportDialog from './ImportDialog';
 
 const UsersPage = () => {
   const { data: users, isLoading } = useQuery({
@@ -36,7 +38,10 @@ const UsersPage = () => {
               Quản lý users và phân quyền trong hệ thống
             </p>
           </div>
-          <AddUserDialog />
+          <div className="flex gap-2">
+            <ImportDialog />
+            <AddUserDialog />
+          </div>
         </div>
       </div>
       <div className="overflow-auto">
@@ -57,6 +62,9 @@ const UsersPage = () => {
               </th>
               <th className="px-4 py-3 text-end text-xs font-semibold tracking-wide text-gray-600 uppercase sm:px-6 sm:py-3.5">
                 Roles
+              </th>
+              <th className="px-4 py-3 sm:px-6 sm:py-3.5">
+                <span className="sr-only">Thao tác</span>
               </th>
             </tr>
           </thead>
@@ -131,6 +139,9 @@ const UsersPage = () => {
                         <span className="text-xs text-gray-400">Chưa có role</span>
                       )}
                     </div>
+                  </td>
+                  <td className="px-4 py-3.5 text-end sm:px-6 sm:py-4">
+                    <EditUserDialog user={user} />
                   </td>
                 </tr>
               );
