@@ -1,8 +1,8 @@
-# F-Code Challenge 3 Recruitment Project (F21)
+# F-Code Challenge 3 Recruitment Project (F22)
 
 ## Overview
 
-Dự án được xây dựng phục vụ kỳ tuyển quân khóa F21 của CLB F-Code.
+Dự án được xây dựng phục vụ kỳ tuyển quân khóa F22 của CLB F-Code.
 
 ## Project Structure
 

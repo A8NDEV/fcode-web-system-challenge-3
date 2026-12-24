@@ -1,7 +1,8 @@
 import { Prisma } from '@prisma/client';
 import http from 'http';
 import { Server } from 'socket.io';
-import { CandidateStatus } from '~/constants/enums';
+import { CandidateStatus, RoleType, TokenType } from '~/constants/enums';
+import AlgoJwt from '~/utils/jwt';
 import prisma from './prisma';
 import redisClient from './redis'; // Import cái class bạn vừa đưa
 
@@ -14,12 +15,31 @@ export const initSocket = (server: http.Server) => {
     },
   });
 
+  // Chỉ người đã đăng nhập mới kết nối được
+  io.use(async (socket, next) => {
+    try {
+      const payload = await AlgoJwt.verifyToken({ token: socket.handshake.auth?.token });
+      if (payload.type !== TokenType.AccessToken) throw new Error();
+      socket.data.userId = payload.userId;
+      socket.data.roles = payload.roles ?? [];
+      next();
+    } catch {
+      next(new Error('Unauthorized'));
+    }
+  });
+
   io.on('connection', (socket) => {
+    const roles: RoleType[] = socket.data.roles;
     socket.on('SAVE_SCORE', async (payload) => {
       console.log('Received SAVE_SCORE event with payload:', payload);
-      const { mentorId, codeBarem, candidateId } = payload;
+      // Người chấm lấy từ token, không tin mentorId do client gửi
+      const mentorId: string = socket.data.userId;
+      const { codeBarem, candidateId, role = RoleType.MENTOR } = payload || {};
 
-      if (!mentorId || !codeBarem || !candidateId) return;
+      if (!codeBarem || !candidateId) return;
+      if ((role !== RoleType.MENTOR && role !== RoleType.JUDGE) || !roles.includes(role)) return;
+      const score = parseFloat(payload.score || '0');
+      if (!Number.isFinite(score) || score < 0) return;
 
       const dataKey = `score_data:${mentorId}:${candidateId}:${codeBarem}`;
       const lockKey = `score_lock:${mentorId}:${candidateId}:${codeBarem}`;
@@ -71,7 +91,9 @@ export const initSocket = (server: http.Server) => {
     });
 
     socket.on('APPROVE_CANDIDATE', async (payload: { candidateId: string; status: CandidateStatus }) => {
-      const { candidateId, status } = payload;
+      if (!roles.includes(RoleType.ADMIN)) return;
+      const { candidateId, status } = payload || {};
+      if (!candidateId || !Object.values(CandidateStatus).includes(status)) return;
       try {
         const updatedCandidate = await prisma.candidate.update({
           where: { id: candidateId },

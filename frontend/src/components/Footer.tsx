@@ -59,28 +59,28 @@ const Footer = () => {
             <h3 className="text-sm font-semibold tracking-wide text-gray-900 uppercase">Recruitment Leader</h3>
             <ul className="mt-4 space-y-2.5">
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Project:</span> Trần Ngọc Thanh
+                <span className="font-medium text-gray-700">Project:</span> Phan Kim Phượng
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Plan:</span> Đào Thị Út Trinh
+                <span className="font-medium text-gray-700">Plan:</span> Trần Ngọc Đoan Anh
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">HR:</span> Nguyễn Huy Phong
+                <span className="font-medium text-gray-700">HR:</span> Đỗ Thiết Thạch
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Media:</span> Vũ Việt Quang
+                <span className="font-medium text-gray-700">Media:</span> Nguyễn Tố Uyên
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Technical:</span> Phạm Hoàng Tuấn
+                <span className="font-medium text-gray-700">Technical:</span> Nguyễn Văn Phú
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Challenge 1:</span> Nguyễn Hoàng Minh
+                <span className="font-medium text-gray-700">Challenge 1:</span> Văng Khánh Khuyên
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Challenge 2:</span> Võ Gia Huy
+                <span className="font-medium text-gray-700">Challenge 2:</span> Đỗ Thiết Thạch
               </li>
               <li className="text-sm text-gray-600">
-                <span className="font-medium text-gray-700">Challenge 3:</span> Phạm Hoàng Tuấn
+                <span className="font-medium text-gray-700">Challenge 3:</span> Lâm Hoàng An
               </li>
             </ul>
           </div>

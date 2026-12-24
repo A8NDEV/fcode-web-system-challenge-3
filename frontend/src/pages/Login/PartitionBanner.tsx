@@ -11,7 +11,7 @@ const PartitionBanner = () => {
         <div className="space-y-2">
           <h2 className="text-2xl leading-tight font-bold drop-shadow-lg sm:text-3xl">CLB F-Code!</h2>
           <p className="text-xs font-normal text-white/85 drop-shadow-md sm:text-sm">
-            F21 ơi, Đại gia đình F-Code đang chờ đón các bạn đó!
+            F22 ơi, Đại gia đình F-Code đang chờ đón các bạn đó!
           </p>
         </div>
       </div>
