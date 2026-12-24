@@ -3,12 +3,14 @@ import { useState } from 'react';
 import TeamApi from '~/api-requests/team.requests';
 import Loading from '~/components/Loading';
 import useAuth from '~/hooks/useAuth';
+import useSettings from '~/hooks/useSettings';
 import FormRegisterPresent from './FormRegisterPresent';
 import Notification from './Notification';
 import SchedulePresent from './SchedulePresent';
 
 const PresentPage = () => {
   const { user } = useAuth();
+  const { data: settings } = useSettings();
   const [isReload, setIsReload] = useState(false);
   const teamId = user?.candidate?.teamId;
 
@@ -22,7 +24,10 @@ const PresentPage = () => {
     enabled: !!teamId,
   });
 
-  if (isLoading) return <Loading />;
+  if (isLoading || !settings) return <Loading />;
+  if (!settings.SCHEDULE_PRESENT) {
+    return <p className="text-center text-lg font-medium">Đăng ký lịch thuyết trình đang đóng.</p>;
+  }
 
   const hasRegistered = scheduleData?.result;
   return (

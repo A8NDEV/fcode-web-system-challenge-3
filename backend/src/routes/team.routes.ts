@@ -10,14 +10,21 @@ import {
   uuidParamsAndBodySchema,
 } from '~/rules/auth/auth.schema';
 import { validate } from '~/utils/validation';
+import { feature } from './setting.routes';
 const teamRouter = Router();
 
 // teamRouter.get("/", auth, isRole([RoleType.ADMIN, RoleType.MENTOR]), validate(getAllSchema), teamController.getAll);
 teamRouter.get('/', auth, teamController.getAll);
-teamRouter.post('/present', auth, teamController.createSchedulePresentation);
+teamRouter.post('/present', auth, feature('SCHEDULE_PRESENT'), teamController.createSchedulePresentation);
 
 teamRouter.get('/:teamId/submissions', auth, teamController.getSubmissionInTeam);
-teamRouter.post('/:teamId/submissions', auth, validate(submissionSchema), teamController.createSubmission);
+teamRouter.post(
+  '/:teamId/submissions',
+  auth,
+  feature('SUBMISSION'),
+  validate(submissionSchema),
+  teamController.createSubmission,
+);
 
 // get các lịch đã có thể đăng ký
 teamRouter.get('/get-schedule-all', auth, teamController.getSchedulePresentation);
@@ -58,6 +65,7 @@ teamRouter.patch(
   '/:id/set-leader',
   auth,
   isRole([RoleType.MENTOR]),
+  feature('CHOICE_LEADER'),
   validate(uuidParamsAndBodySchema),
   teamController.setLeader,
 );

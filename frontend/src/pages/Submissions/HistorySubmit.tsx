@@ -36,7 +36,7 @@ const HistorySubmit = () => {
               <History className="h-8 w-8 text-gray-400" />
             </div>
             <p className="mt-4 text-sm font-medium text-gray-900">Chưa có lịch sử nộp bài</p>
-            <p className="mt-1 text-xs text-gray-500">Hãy nộp bài dự thi của bạn ở form phía trên</p>
+            <p className="mt-1 text-xs text-gray-500">Các lần nộp bài của nhóm sẽ hiện ở đây</p>
           </div>
         ) : (
           <>

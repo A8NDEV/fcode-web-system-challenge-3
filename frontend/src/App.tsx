@@ -8,6 +8,7 @@ import AdminPage from './pages/Admin';
 import CandidatePages from './pages/Admin/Candidates';
 import ReportsPage from './pages/Admin/Reports';
 import AdminRoomsPage from './pages/Admin/Rooms';
+import AdminSettingsPage from './pages/Admin/Settings';
 import AdminUsersPage from './pages/Admin/Users';
 import IndexPage from './pages/Home';
 import JudgePage from './pages/Judge';
@@ -16,6 +17,7 @@ import JudgeRoomDetail from './pages/Judge/Room/RoomDetail';
 import LoginPage from './pages/Login';
 import MentorPage from './pages/Mentor';
 import MentorBaremPage from './pages/Mentor/Barem';
+import PresentPage from './pages/Present';
 import SubmissionsPage from './pages/Submissions';
 import TeamPage from './pages/Teams';
 import './styles/global.css';
@@ -29,6 +31,7 @@ const App = () => {
           <Route path="teams" element={<TeamPage />} />
           <Route path="active/token/:token" element={<ActivePage />} />
           <Route path="submissions" element={<SubmissionsPage />} />
+          <Route path="presents" element={<PresentPage />} />
 
           {/* Role Judge */}
           <Route path="judge" element={<ProtectedRoute roleAccess={[USER_ROLE.JUDGE]} />}>
@@ -50,6 +53,7 @@ const App = () => {
             <Route index element={<AdminPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="rooms" element={<AdminRoomsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="candidates" element={<CandidatePages />} />
           </Route>

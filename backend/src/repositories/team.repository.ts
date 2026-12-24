@@ -256,6 +256,10 @@ class TeamRepository {
 
     return { ok: true };
   };
+  isMentorOfTeam = async (teamId: string, mentorId: string) => {
+    const team = await prisma.team.findFirst({ where: { id: teamId, mentorship: { mentorId } } });
+    return !!team;
+  };
   isLeader = async (teamId: string, userId: string) => {
     const team = await prisma.team.findUnique({
       where: {

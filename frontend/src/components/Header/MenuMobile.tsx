@@ -1,4 +1,4 @@
-import { House, Send, ServerCrash, Users } from 'lucide-react';
+import { House, Presentation, Send, ServerCrash, Settings, Users } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '~/components/ui/select';
 import useAuth from '~/hooks/useAuth';
+import useSettings from '~/hooks/useSettings';
 import type { RoleType } from '~/types/user.types';
 import Helper from '~/utils/helper';
 import LocalStorage from '~/utils/localstorage';
@@ -24,6 +25,7 @@ const MenuMobileHeader = ({
   setShowMobileMenu: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { isLogin, user, logout } = useAuth();
+  const { data: settings } = useSettings();
   const [currentRole, setCurrentRole] = useState<RoleType>(
     (LocalStorage.getItem('role') as RoleType) || user?.roles?.[0],
   );
@@ -50,13 +52,24 @@ const MenuMobileHeader = ({
 
         {isLogin && (
           <>
-            {/* <MobileNavLink
-                            url="/presents"
-                            name="Lịch thuyết trình"
-                            Icon={Presentation}
-                            active={Helper.isActive(location.pathname, "/presents")}
-                            onClick={() => setShowMobileMenu(false)}
-                        /> */}
+            {settings?.SCHEDULE_PRESENT && (
+              <MobileNavLink
+                url="/presents"
+                name="Lịch thuyết trình"
+                Icon={Presentation}
+                active={Helper.isActive(location.pathname, '/presents')}
+                onClick={() => setShowMobileMenu(false)}
+              />
+            )}
+            {user.roles.includes('ADMIN') && (
+              <MobileNavLink
+                url="/admin/settings"
+                name="Cài đặt"
+                Icon={Settings}
+                active={Helper.isActive(location.pathname, '/admin/settings')}
+                onClick={() => setShowMobileMenu(false)}
+              />
+            )}
             <MobileNavLink
               url="/submissions"
               name="Nộp sản phẩm"

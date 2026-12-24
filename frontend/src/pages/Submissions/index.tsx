@@ -1,6 +1,9 @@
+import useSettings from '~/hooks/useSettings';
+import FormSubmit from './FormSubmit';
 import HistorySubmit from './HistorySubmit';
 
 const SubmissionsPage = () => {
+  const { data: settings } = useSettings();
   return (
     <>
       <section className="mb-6 sm:mb-8">
@@ -12,7 +15,7 @@ const SubmissionsPage = () => {
 
       {/* <Notification /> */}
 
-      {/* <FormSubmit /> */}
+      {settings?.SUBMISSION && <FormSubmit />}
 
       <HistorySubmit />
     </>

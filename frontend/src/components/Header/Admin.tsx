@@ -1,4 +1,4 @@
-import { School, Users } from 'lucide-react';
+import { School, Settings, Users } from 'lucide-react';
 import { useLocation } from 'react-router';
 import Helper from '~/utils/helper';
 import { NavLink } from './NavLink';
@@ -15,6 +15,12 @@ const listMenuAdmin = [
     url: '/admin/rooms',
     name: 'Phòng chấm',
     Icon: School,
+  },
+  {
+    id: 'settings',
+    url: '/admin/settings',
+    name: 'Cài đặt',
+    Icon: Settings,
   },
 ];
 const AdminHeader = () => {

@@ -1,15 +1,17 @@
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '~/components/ui/button';
-// import { ChoiceLeader } from "./ChoiceLeader";
 import BadgeLeader from '~/components/BadgeLeader';
 import NotifyNotLeader from '~/components/NotifyNotLeader';
 import ResultBadge from '~/components/ResultBadge';
+import useSettings from '~/hooks/useSettings';
 import type { TeamType } from '~/types/team.types';
 import Helper from '~/utils/helper';
 import { ShowTopic } from '../Candidate/ShowTopic';
+import { ChoiceLeader } from './ChoiceLeader';
 import { NoteTeam } from './Note';
 const Team = ({ team }: { team: TeamType }) => {
+  const { data: settings } = useSettings();
   return (
     <section className="col-span-1 lg:col-span-8" id="members">
       {!team.leaderId && <NotifyNotLeader name={team.group} />}
@@ -34,7 +36,7 @@ const Team = ({ team }: { team: TeamType }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ShowTopic urlPdf={team.topic.filePath} name={team.topic.title} />
-            {/* <ChoiceLeader team={team} /> */}
+            {settings?.CHOICE_LEADER && <ChoiceLeader team={team} />}
             <NoteTeam note={team.mentorNote || ''} teamId={team.id} />
 
             {/* <Link to={`/mentor/team/${team.id}`}>
