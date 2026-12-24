@@ -20,7 +20,7 @@ export function DialogDescription({ desc }: { desc: string }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Mô tả</AlertDialogTitle>
           <AlertDialogDescription>
-            {<div dangerouslySetInnerHTML={{ __html: desc.replaceAll('\n', '<br />') }} />}
+            <span className="block break-words whitespace-pre-wrap">{desc}</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

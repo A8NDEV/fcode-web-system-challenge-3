@@ -1,5 +1,6 @@
 import { RoleType } from '~/constants/enums';
 import { HTTP_STATUS } from '~/constants/httpStatus';
+import { forbid, isMemberOfTeam, isMentorOfTeam } from '~/services/access.service';
 import teamRepository from '~/repositories/team.repository';
 import { ErrorWithStatus } from '~/rules/error';
 import { SubmissionType } from '~/rules/requests/team.request';
@@ -12,13 +13,21 @@ class TeamService {
     return data;
   }
 
-  async getDetail(id: string, roles: RoleType[]) {
-    const team = await teamRepository.findByIdWithMembers(id, false, roles);
+  async getDetail(id: string, userId: string, roles: RoleType[]) {
+    const isStaff = roles.includes(RoleType.ADMIN) || roles.includes(RoleType.JUDGE);
+    const ownMentor = await isMentorOfTeam(userId, id);
+    if (!isStaff && !ownMentor && !(await isMemberOfTeam(userId, id))) forbid();
+    // thành viên chỉ thấy thông tin công khai, mentor thấy ghi chú của nhóm mình
+    const viewAs = isStaff ? roles : [ownMentor ? RoleType.MENTOR : RoleType.CANDIDATE];
+    const team = await teamRepository.findByIdWithMembers(id, false, viewAs);
     if (!team) {
       throw new ErrorWithStatus({
         status: HTTP_STATUS.NOT_FOUND,
         message: 'Team không tồn tại trên hệ thống.',
       });
+    }
+    if (!isStaff && !ownMentor) {
+      return { ...team, candidates: team.candidates.map((candidate) => ({ ...candidate, scoreJudge: null })) };
     }
     return team;
   }
@@ -42,7 +51,8 @@ class TeamService {
   //     return team;
   // }
 
-  async update(id: string, body: { note: string }) {
+  async update(id: string, body: { note: string }, userId: string, roles: RoleType[]) {
+    if (!roles.includes(RoleType.ADMIN) && !(await isMentorOfTeam(userId, id))) forbid();
     const existed = await teamRepository.findById(id);
     if (!existed) {
       throw new ErrorWithStatus({
@@ -130,6 +140,19 @@ class TeamService {
     trialDate: string;
     officialDate: string[];
   }) => {
+    // chỉ nhận đúng các khung giờ hệ thống đưa ra
+    const offered = await this.getSchedulePresentationAll();
+    const keys = (days: { date: string; slots: { time: string }[] }[]) =>
+      new Set(days.flatMap((day) => day.slots.map((slot) => `${day.date}|${slot.time}`)));
+    const official = keys(offered.officialSchedules);
+    if (
+      (trialDate && !keys(offered.trialSchedules).has(trialDate)) ||
+      !Array.isArray(officialDate) ||
+      !officialDate.length ||
+      !officialDate.every((value) => official.has(value))
+    ) {
+      throw new ErrorWithStatus({ status: HTTP_STATUS.BAD_REQUEST, message: 'Khung giờ đăng ký không hợp lệ!' });
+    }
     // trial_date: chỉ có 1 nhóm được đăng ký, nên là check sự trùng lặp
     // check trial_date có bị trùng với nhóm khác không
     // giờ thử không bắt buộc: bỏ trống thì không tính là trùng

@@ -1,8 +1,12 @@
 import { Prisma } from '@prisma/client';
 import http from 'http';
 import { Server } from 'socket.io';
-import { CandidateStatus, RoleType, TokenType } from '~/constants/enums';
-import AlgoJwt from '~/utils/jwt';
+import { judgeBaremOfficial } from '~/constants/barems/oficial';
+import { judgeBaremTeam } from '~/constants/barems/team';
+import { judgeBaremTrial } from '~/constants/barems/trial';
+import { CandidateStatus, RoleType } from '~/constants/enums';
+import { mentorBarem } from '~/controllers/mentor.controllers';
+import { authenticate, isJudgeOfTeam, isMentorOfTeam, teamOfCandidate } from '~/services/access.service';
 import prisma from './prisma';
 import redisClient from './redis'; // Import cái class bạn vừa đưa
 
@@ -18,28 +22,54 @@ export const initSocket = (server: http.Server) => {
   // Chỉ người đã đăng nhập mới kết nối được
   io.use(async (socket, next) => {
     try {
-      const payload = await AlgoJwt.verifyToken({ token: socket.handshake.auth?.token });
-      if (payload.type !== TokenType.AccessToken) throw new Error();
-      socket.data.userId = payload.userId;
-      socket.data.roles = payload.roles ?? [];
+      await authenticate(socket.handshake.auth?.token);
       next();
     } catch {
       next(new Error('Unauthorized'));
     }
   });
 
-  io.on('connection', (socket) => {
-    const roles: RoleType[] = socket.data.roles;
-    socket.on('SAVE_SCORE', async (payload) => {
-      console.log('Received SAVE_SCORE event with payload:', payload);
-      // Người chấm lấy từ token, không tin mentorId do client gửi
-      const mentorId: string = socket.data.userId;
-      const { codeBarem, candidateId, role = RoleType.MENTOR } = payload || {};
+  // điểm tối đa của từng tiêu chí, để không ai gửi điểm vượt khung
+  const collect = (node: any, into = new Map<string, number>()) => {
+    if (Array.isArray(node)) node.forEach((item) => collect(item, into));
+    else if (node) {
+      if (node.code && node.maxScore !== undefined) into.set(node.code, node.maxScore);
+      if (node.partitions) collect(node.partitions, into);
+    }
+    return into;
+  };
+  const maxScores: Record<string, Map<string, number>> = {
+    MENTOR: collect(mentorBarem),
+    JUDGE: collect([judgeBaremTrial, judgeBaremOfficial, judgeBaremTeam]),
+  };
 
-      if (!codeBarem || !candidateId) return;
-      if ((role !== RoleType.MENTOR && role !== RoleType.JUDGE) || !roles.includes(role)) return;
-      const score = parseFloat(payload.score || '0');
-      if (!Number.isFinite(score) || score < 0) return;
+  io.on('connection', (socket) => {
+    // kiểm tra lại mỗi lần ghi: tài khoản có thể vừa bị gỡ quyền
+    const currentUser = () => authenticate(socket.handshake.auth?.token).catch(() => null);
+
+    socket.on('SAVE_SCORE', async (input) => {
+      const user = await currentUser();
+      if (!user) return;
+      // Người chấm lấy từ token, không tin mentorId do client gửi
+      const mentorId = user.userId;
+      const { codeBarem, candidateId, role = RoleType.MENTOR } = input || {};
+
+      if (typeof codeBarem !== 'string' || typeof candidateId !== 'string') return;
+      if ((role !== RoleType.MENTOR && role !== RoleType.JUDGE) || !user.roles.includes(role)) return;
+      const max = maxScores[role].get(codeBarem);
+      const score = parseFloat(input.score || '0');
+      if (max === undefined || !Number.isFinite(score) || score < 0 || score > max) return;
+
+      // mentor chỉ chấm nhóm mình, giám khảo chỉ chấm nhóm trong phòng mình
+      const teamId = await teamOfCandidate(candidateId);
+      const allowed = role === RoleType.MENTOR ? isMentorOfTeam : isJudgeOfTeam;
+      if (!teamId || !(await allowed(mentorId, teamId))) return;
+
+      let type = 'PROCESSING';
+      if (role === RoleType.JUDGE) {
+        type = input.type === 'TRIAL_PRESENTATION' ? 'TRIAL_PRESENTATION' : 'OFFICIAL_PRESENTATION';
+      }
+      const payload = { score, note: String(input.note || '').slice(0, 5000), role, type };
 
       const dataKey = `score_data:${mentorId}:${candidateId}:${codeBarem}`;
       const lockKey = `score_lock:${mentorId}:${candidateId}:${codeBarem}`;
@@ -63,17 +93,17 @@ export const initSocket = (server: http.Server) => {
                   mentorId_codeBarem_candidateId: { mentorId, codeBarem, candidateId },
                 },
                 update: {
-                  score: parseFloat(latestPayload.score || '0'),
-                  note: latestPayload.note || '',
+                  score: latestPayload.score,
+                  note: latestPayload.note,
                 },
                 create: {
                   mentorId,
                   candidateId,
                   codeBarem,
-                  score: parseFloat(latestPayload.score || '0'),
-                  note: latestPayload.note || '',
-                  role: latestPayload.role || 'MENTOR',
-                  type: latestPayload.type || 'PROCESSING',
+                  score: latestPayload.score,
+                  note: latestPayload.note,
+                  role: latestPayload.role,
+                  type: latestPayload.type,
                 },
               });
 
@@ -91,7 +121,7 @@ export const initSocket = (server: http.Server) => {
     });
 
     socket.on('APPROVE_CANDIDATE', async (payload: { candidateId: string; status: CandidateStatus }) => {
-      if (!roles.includes(RoleType.ADMIN)) return;
+      if (!(await currentUser())?.roles.includes(RoleType.ADMIN)) return;
       const { candidateId, status } = payload || {};
       if (!candidateId || !Object.values(CandidateStatus).includes(status)) return;
       try {

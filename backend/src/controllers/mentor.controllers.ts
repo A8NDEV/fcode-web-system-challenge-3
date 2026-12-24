@@ -2,8 +2,9 @@ import { Request, Response } from 'express';
 import prisma from '~/configs/prisma';
 import { HTTP_STATUS } from '~/constants/httpStatus';
 import { ResponseClient } from '~/rules/response';
+import { forbid, isMentorOfTeam, teamOfCandidate } from '~/services/access.service';
 
-const mentorBarem = [
+export const mentorBarem = [
   {
     target: 'Member',
     partitions: [
@@ -205,6 +206,7 @@ const processBaremItem = async (item: any, mentorId: string, candidateId: string
 export const getBarem = async (req: Request, res: Response) => {
   const { candidateId } = req.params;
   const mentorId = req.userId!;
+  if (!(await isMentorOfTeam(mentorId, await teamOfCandidate(String(candidateId))))) forbid();
 
   const result = await Promise.all(mentorBarem.map((item) => processBaremItem(item, mentorId, candidateId)));
 

@@ -4,6 +4,7 @@ import { RoleType } from '~/constants/enums';
 import { HTTP_STATUS } from '~/constants/httpStatus';
 import { CreateSchedulePresent, SubmissionType } from '~/rules/requests/team.request';
 import { ResponseClient } from '~/rules/response';
+import { forbid } from '~/services/access.service';
 import teamService from '~/services/team.service';
 
 export const getAll = async (req: Request, res: Response, next: NextFunction) => {
@@ -119,7 +120,7 @@ export const getSchedulePresentationInTeam = async (
 
 export const getDetail = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
   try {
-    const result = await teamService.getDetail(req.params.id, req.roles as RoleType[]);
+    const result = await teamService.getDetail(req.params.id, req.userId!, req.roles as RoleType[]);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {
     return next(error);
@@ -132,6 +133,7 @@ export const getTeamByUserId = async (req: Request<{ id: string }>, res: Respons
     params: { id },
   } = req;
   try {
+    if (id !== req.userId && !roles?.includes(RoleType.ADMIN)) forbid();
     const result = await teamService.getTeamByUserId(id, roles?.includes(RoleType.MENTOR));
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {
@@ -162,7 +164,7 @@ export const update = async (
   try {
     const { id } = req.params;
     const { note } = req.body;
-    const result = await teamService.update(id, { note });
+    const result = await teamService.update(id, { note }, req.userId!, req.roles as RoleType[]);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ message: 'Cập nhật thông tin thành công!', result }));
   } catch (error) {
     return next(error);

@@ -358,7 +358,7 @@ const JudgeBaremPage = () => {
           role: 'JUDGE',
           type: 'OFFICIAL_PRESENTATION',
           mentorId: user.id,
-          teamId: params.id,
+          candidateId: leaderId,
           codeBarem: subPart.code,
           score: scoresTeam[key] || 0,
           note: note,

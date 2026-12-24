@@ -5,9 +5,22 @@ import { judgeBaremTeam } from '~/constants/barems/team';
 import { judgeBaremTrial } from '~/constants/barems/trial';
 import { HTTP_STATUS } from '~/constants/httpStatus';
 import { ResponseClient } from '~/rules/response';
+import {
+  forbid,
+  isJudgeInRoom,
+  isJudgeOfTeam,
+  teamOfCandidate,
+} from '~/services/access.service';
 import judgeService from '~/services/judge.service';
 import teamService from '~/services/team.service';
 import authService from '~/services/user.service';
+
+const isAdmin = (req: { roles?: string[] }) => !!req.roles?.includes('ADMIN');
+
+// Giám khảo chỉ xem dữ liệu của chính mình; admin xem được của mọi người
+const assertSelf = (req: { userId?: string; roles?: string[] }, judgeId: string) => {
+  if (judgeId !== req.userId && !isAdmin(req)) forbid();
+};
 
 const fetchBaremScore = async (judgeId: string, candidateId: string, codeBarem: string) => {
   return await prisma.baremScore.findFirst({
@@ -67,6 +80,7 @@ export const getJudgeRooms = async (req: Request, res: Response, next: NextFunct
 export const getJudgeInfo = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const judgeId = req.params.judgeId;
+    assertSelf(req, judgeId);
     const result = await authService.getInfo(judgeId);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {
@@ -76,6 +90,7 @@ export const getJudgeInfo = async (req: Request, res: Response, next: NextFuncti
 export const getDetailRoom = async (req: Request<{ roomId: string }>, res: Response, next: NextFunction) => {
   try {
     const { roomId } = req.params;
+    if (!isAdmin(req) && !(await isJudgeInRoom(req.userId!, roomId))) forbid();
     const result = await judgeService.getDetailRoom(roomId);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {
@@ -90,6 +105,7 @@ export const getTeamsByRoom = async (
   try {
     const userId = req.userId!;
     const { roomId, judgeId } = req.params;
+    assertSelf(req, judgeId);
     const result = await judgeService.getTeamsByRoom(judgeId ? judgeId : userId, roomId);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {
@@ -105,7 +121,10 @@ export const getBarem = async (
   try {
     const { candidateId, roomId = '', judgeId } = req.params;
     const userId = judgeId ? judgeId : req.userId!;
+    assertSelf(req, userId);
     const room = await judgeService.getDetailRoom(roomId);
+    if (!isAdmin(req) && !(await isJudgeInRoom(userId, roomId))) forbid();
+    if (!room?.teamId || room.teamId !== (await teamOfCandidate(candidateId))) forbid();
     const barem = room?.modePresent === 'ONLINE' ? judgeBaremTrial : judgeBaremOfficial;
     const result = await Promise.all(barem.map((item) => processBaremItem(item, userId, candidateId)));
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
@@ -117,8 +136,8 @@ export const getBarem = async (
 export const getBaremTeam = async (req: Request<{ candidateId: string }>, res: Response, next: NextFunction) => {
   try {
     const { candidateId } = req.params;
-    console.log('candidateId', candidateId);
     const judgeId = req.userId!;
+    if (!isAdmin(req) && !(await isJudgeOfTeam(judgeId, await teamOfCandidate(candidateId)))) forbid();
     const leaderId = await teamService.getLeaderByMemberId(candidateId);
     const result = await Promise.all(judgeBaremTeam.map((item) => processBaremItem(item, judgeId, leaderId!)));
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
@@ -136,6 +155,7 @@ export const updateNote = async (
     const userId = req.userId!;
     const { id: teamId } = req.params;
     const { note } = req.body;
+    if (!isAdmin(req) && !(await isJudgeOfTeam(userId, teamId))) forbid();
     const result = await judgeService.updateNote(userId, teamId, note);
     return res.status(HTTP_STATUS.OK).json(new ResponseClient({ result }));
   } catch (error) {

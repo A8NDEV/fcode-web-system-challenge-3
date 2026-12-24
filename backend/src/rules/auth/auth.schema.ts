@@ -72,11 +72,20 @@ export const noteBodySchema = z.object({
   }),
 });
 
+// chỉ nhận link web, chặn javascript:, data:...
+const webLink = (message: string) =>
+  z
+    .string()
+    .trim()
+    .max(500, message)
+    .url(message)
+    .regex(/^https?:\/\//i, message);
+
 export const submissionSchema = z.object({
   body: z.object({
-    slideLink: z.string().trim().url('Link slide không hợp lệ!'),
-    taskAssignmentLink: z.string().trim().url('Link bài tập không hợp lệ!'),
-    productLinks: z.array(z.string().trim().url('Link sản phẩm không hợp lệ!')),
-    note: z.string().trim().optional(),
+    slideLink: webLink('Link slide không hợp lệ!'),
+    taskAssignmentLink: webLink('Link bài tập không hợp lệ!'),
+    productLinks: z.array(webLink('Link sản phẩm không hợp lệ!')).max(20),
+    note: z.string().trim().max(5000, 'Mô tả quá dài!').optional(),
   }),
 });

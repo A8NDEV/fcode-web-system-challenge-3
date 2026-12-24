@@ -88,7 +88,7 @@ class JudgeRepository {
             topic: true,
             candidates: {
               include: {
-                user: true,
+                user: { select: { id: true, fullName: true, email: true } },
               },
             },
             leader: {

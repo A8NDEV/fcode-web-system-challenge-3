@@ -2,6 +2,7 @@ import redisClient from '~/configs/redis';
 import { ExpiresInTokenType, RoleType, TokenType } from '~/constants/enums';
 import { HTTP_STATUS } from '~/constants/httpStatus';
 import { addEmailJob } from '~/queues/email.queue';
+import { revokeSessions } from '~/services/access.service';
 import userRepository from '~/repositories/user.repository';
 import { ErrorWithStatus } from '~/rules/error';
 import { LoginRequestBody } from '~/rules/requests/user.request';
@@ -27,10 +28,6 @@ class AuthService {
       throw new ErrorWithStatus({
         status: HTTP_STATUS.NOT_FOUND,
         message: 'Thông tin đăng nhập của bạn không hợp lệ!',
-        roles: [
-          // role của user này
-          ...(accountExisted ? (accountExisted as any).roles : []),
-        ],
       });
     }
 
@@ -40,7 +37,6 @@ class AuthService {
     const token = await this.signAccesAndRefreshToken(accountExisted.id, (accountExisted as any).roles);
 
     const { password: _, ...user } = accountExisted;
-    console.log('accountExisted', accountExisted);
     const candidate = await userRepository.findById(accountExisted.id);
     return {
       ...token,
@@ -60,7 +56,6 @@ class AuthService {
     fullName: string;
     userId: string;
   }) => {
-    console.log('sendMailActiveAccount', email, fullName, userId);
     const token = await this.signToken({
       type: TokenType.ActivateAccount,
 
@@ -70,7 +65,6 @@ class AuthService {
     const KEY_ACTIVE = `activateAccountToken:${userId}`;
     const KEY_COUNTER = `activateAccountCounter:${userId}`;
 
-    console.log('token ne', token);
 
     const currentCount = await redisClient.get(KEY_COUNTER);
     if (currentCount && parseInt(currentCount) >= 5) {
@@ -112,7 +106,6 @@ class AuthService {
 
   public refreshToken = async (userId: string, roles: RoleType[], token: string) => {
     const tokenInRedis = await redisClient.get(`refreshToken:${userId}`);
-    console.log('refresh token in redis', tokenInRedis, userId);
 
     if (!tokenInRedis || tokenInRedis !== token) {
       throw new ErrorWithStatus({
@@ -139,6 +132,7 @@ class AuthService {
       userRepository.updatePassword(userId, hashedPassword),
       redisClient.del(`activateAccountToken:${userId}`),
     ]);
+    await revokeSessions(userId);
     return true;
   };
 
@@ -176,7 +170,6 @@ class AuthService {
     ]);
 
     // Lưu lại refresh token vào redis
-    console.log('refreshToken', refreshToken);
 
     await redisClient.set(`refreshToken:${userId}`, refreshToken, ExpiresInTokenType.RefreshToken);
 

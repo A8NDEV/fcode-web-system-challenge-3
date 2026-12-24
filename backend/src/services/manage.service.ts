@@ -5,6 +5,7 @@ import redisClient from '~/configs/redis';
 import { RoleType } from '~/constants/enums';
 import { HTTP_STATUS } from '~/constants/httpStatus';
 import { ErrorWithStatus } from '~/rules/error';
+import { revokeSessions } from '~/services/access.service';
 
 const text = (label: string, max: number) =>
   z.string().trim().min(1, `Thiếu ${label}`).max(max, `${label} dài quá ${max} ký tự`);
@@ -221,8 +222,7 @@ export const updateUser = async (adminId: string, userId: string, body: z.infer<
   });
 
   if (reset) {
-    await Promise.all(
-      ['activateAccountToken', 'activateAccountCounter', 'refreshToken'].map((k) => redisClient.del(`${k}:${userId}`)),
-    );
+    await revokeSessions(userId);
+    await Promise.all(['activateAccountToken', 'activateAccountCounter'].map((k) => redisClient.del(`${k}:${userId}`)));
   }
 };

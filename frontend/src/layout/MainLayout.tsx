@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Toaster } from 'sonner';
 import startTour from '~/components/AnimatedTour';
+import ErrorBoundary from '~/components/ErrorBoundary';
 import Footer from '~/components/Footer';
 import Header from '~/components/Header';
 import ScrollToTop from '~/components/ScrollToTop';
@@ -48,7 +49,9 @@ const MainLayout = () => {
         <section>
           <Header />
           <section className="mx-auto my-8 max-w-7xl sm:my-12">
-            <Outlet />
+            <ErrorBoundary key={location.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </section>
         </section>
         <Footer />

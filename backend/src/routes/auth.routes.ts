@@ -8,7 +8,7 @@ import { validate } from '~/utils/validation';
 
 const authRouter = Router();
 
-authRouter.post('/login', validate(loginSchema), authController.login);
+authRouter.post('/login', middlewareAuth.limitLogin, validate(loginSchema), authController.login);
 authRouter.post('/logout', authController.logout);
 authRouter.get('/get-info', middlewareAuth.auth, authController.getInfo);
 authRouter.get(
