@@ -5,7 +5,6 @@ import useAuth from '~/hooks/useAuth';
 import DisplayResultChallenge from './DisplayResultChallenge';
 import Members from './Members';
 import Mentor from './Mentor';
-import Notification2 from './Notification2';
 import { ShowTopic } from './ShowTopic';
 import Timeline from './Timeline';
 
@@ -32,7 +31,6 @@ const HomePage = () => {
       <section className="flex flex-col">
         <section className="border-b-2 border-gray-500/30 pb-3 max-md:order-2">
           {/* <Notification /> */}
-          <Notification2 />
         </section>
         {/* <section className="mt-2 border-gray-500/30 pb-3 max-md:order-1 md:border-b-2">
                     <PresentPage />

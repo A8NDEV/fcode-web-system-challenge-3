@@ -1,13 +1,26 @@
-import { FileText } from 'lucide-react';
+import { Clock, FileText } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '~/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '~/components/ui/dialog';
 import useIsMobile from '~/hooks/useIsMobile';
 
-export function ShowTopic({ urlPdf, name }: { urlPdf: string; name: string }) {
-  console.log('name', name);
-
+export function ShowTopic({ urlPdf }: { urlPdf: string; name: string }) {
   const isMobile = useIsMobile();
+
+  // chưa nhập link đề thì báo cho người xem, thay vì mở ra trang trắng
+  if (!urlPdf || urlPdf === 'about:blank') {
+    return (
+      <Button
+        variant="outline"
+        disabled
+        id="topic"
+        className="mx-auto flex items-center gap-2.5 text-sm sm:mx-0"
+      >
+        <Clock className="h-4.5 w-4.5" />
+        <span className="font-medium">Đề tài sắp được công bố</span>
+      </Button>
+    );
+  }
 
   return (
     <Dialog>
