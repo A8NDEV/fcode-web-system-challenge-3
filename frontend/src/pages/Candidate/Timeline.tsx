@@ -5,11 +5,6 @@ import Helper from '~/utils/helper';
 const Timeline = () => {
   const timelineData = [
     {
-      startDate: '2026-12-23T00:00:00Z',
-      endDate: '2026-12-23T23:59:59Z',
-      description: 'Thông báo mentor và danh sách nhóm.',
-    },
-    {
       startDate: '2026-12-26T00:00:00Z',
       endDate: '2026-12-26T23:59:59Z',
       description: 'Thông báo đề tài và thể lệ.',
