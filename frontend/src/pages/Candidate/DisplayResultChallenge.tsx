@@ -2,13 +2,31 @@ import { AlertCircle, Clock, PartyPopper, Sparkles, Star, XCircle } from 'lucide
 import { Badge } from '~/components/ui/badge';
 import useAuth from '~/hooks/useAuth';
 
+// Hết ngày thuyết trình chính thức cuối cùng thì mới là lúc chờ kết quả
+const WAIT_RESULT_FROM = new Date('2027-01-26T00:00:00+07:00');
+
 const DisplayResultChallenge = () => {
   const { user } = useAuth();
-  const status = user?.candidate?.statusC3 || 'WAITING';
-
-  if (!status) return null;
+  const statusC3 = user?.candidate?.statusC3 || 'WAITING';
+  const status = statusC3 === 'WAITING' && new Date() < WAIT_RESULT_FROM ? 'WELCOME' : statusC3;
 
   const statusConfig = {
+    WELCOME: {
+      icon: PartyPopper,
+      title: 'Chào mừng bạn!',
+      message: 'Bạn đã đến với Challenge Vòng 3 của F-Code',
+      description: `
+                Chúc bạn và nhóm có một hành trình thật đáng nhớ. <br/>
+                Hãy làm quen với <b>mentor</b>, các <b>thành viên trong nhóm</b> và theo dõi <b>Timeline</b> bên dưới nhé!
+            `,
+      bgGradient: 'from-emerald-50 via-green-50 to-emerald-100',
+      glowColor: 'bg-emerald-400/20',
+      borderColor: 'border-emerald-200/50',
+      iconBg: 'bg-gradient-to-tr from-emerald-500 to-teal-400',
+      badgeClass: 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-200',
+      badgeText: 'Chào mừng',
+      ornamentColor: 'text-emerald-400',
+    },
     WAITING: {
       icon: Clock,
       title: 'Đang chờ kết quả',
