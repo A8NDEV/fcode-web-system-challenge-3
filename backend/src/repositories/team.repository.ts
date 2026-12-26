@@ -44,6 +44,13 @@ class TeamRepository {
           },
         },
       },
+      coMentorship: {
+        select: {
+          mentor: {
+            select: { fullName: true },
+          },
+        },
+      },
       leader: {
         select: {
           id: true,
@@ -119,6 +126,15 @@ class TeamRepository {
           },
         },
       },
+      coMentorship: {
+        include: {
+          mentor: {
+            omit: {
+              password: true,
+            },
+          },
+        },
+      },
       topic: true,
     };
     if (roles.includes(RoleType.JUDGE) || roles.includes(RoleType.ADMIN)) {
@@ -182,9 +198,7 @@ class TeamRepository {
     // Nếu là mentor: tìm các team thuộc mentorship của mentor đó
     const mentorTeams = await prisma.team.findMany({
       where: {
-        mentorship: {
-          mentorId: userId,
-        },
+        OR: [{ mentorship: { mentorId: userId } }, { coMentorship: { mentorId: userId } }],
       },
       select: {
         id: true,
@@ -257,7 +271,7 @@ class TeamRepository {
     return { ok: true };
   };
   isMentorOfTeam = async (teamId: string, mentorId: string) => {
-    const team = await prisma.team.findFirst({ where: { id: teamId, mentorship: { mentorId } } });
+    const team = await prisma.team.findFirst({ where: { id: teamId, OR: [{ mentorship: { mentorId } }, { coMentorship: { mentorId } }] } });
     return !!team;
   };
   isLeader = async (teamId: string, userId: string) => {

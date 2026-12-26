@@ -183,6 +183,7 @@ export interface AdminTeamType {
       fullName: string;
     };
   };
+  coMentorship: { mentor: { fullName: string } } | null;
   leader: {
     id: string;
   } | null;

@@ -358,6 +358,21 @@ class AdminRepository {
             },
           },
         },
+        coMentorship: {
+          select: {
+            id: true,
+            mentorId: true,
+            facebook: true,
+            discord: true,
+            phone: true,
+            mentor: {
+              select: {
+                id: true,
+                fullName: true,
+              },
+            },
+          },
+        },
         leader: {
           select: {
             id: true,

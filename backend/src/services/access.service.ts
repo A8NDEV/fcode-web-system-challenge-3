@@ -27,7 +27,7 @@ export const forbid = (): never => {
 };
 
 export const isMentorOfTeam = async (userId: string, teamId: string) =>
-  !!(await prisma.team.findFirst({ where: { id: teamId, mentorship: { mentorId: userId } }, select: { id: true } }));
+  !!(await prisma.team.findFirst({ where: { id: teamId, OR: [{ mentorship: { mentorId: userId } }, { coMentorship: { mentorId: userId } }] }, select: { id: true } }));
 
 export const isMemberOfTeam = async (userId: string, teamId: string) =>
   !!(await prisma.user.findFirst({ where: { id: userId, candidate: { teamId } }, select: { id: true } }));

@@ -25,7 +25,7 @@ const TYPES = {
   teams: {
     label: '2. Nhóm và đề',
     header: 'nhom|email_mentor|ten_de|link_de',
-    sample: '1|mentorb@gmail.com|Quản lý thư viện|https://drive.google.com/file/d/ID_FILE/view',
+    sample: '1|mentorb@gmail.com,mentorc@gmail.com|Quản lý thư viện|https://drive.google.com/file/d/ID_FILE/view',
   },
   candidates: {
     label: '3. Ứng viên',

@@ -9,7 +9,7 @@ import { ShowTopic } from '../Candidate/ShowTopic';
 import ApproveMember from './components/ApproveMember';
 
 const Teams = ({
-  team: { mentorship, candidates, leader, topic, name, group, teamScore },
+  team: { mentorship, coMentorship, candidates, leader, topic, name, group, teamScore },
 }: {
   team: AdminTeamType;
 }) => {
@@ -42,7 +42,7 @@ const Teams = ({
                   Đề tài: <span className="font-bold">{topic.title}</span>
                 </li>
                 <li>
-                  Mentor: <span className="font-bold text-gray-600">{mentorship.mentor.fullName}</span>
+                  Mentor: <span className="font-bold text-gray-600">{[mentorship, coMentorship].flatMap((item) => item?.mentor.fullName ?? []).join(', ')}</span>
                 </li>
                 {teamScore !== null && (
                   <li>

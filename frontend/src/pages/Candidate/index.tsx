@@ -41,7 +41,7 @@ const HomePage = () => {
       </section>
       <section className="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-2">
         <Members data={data} />
-        <Mentor data={data?.mentorship} />
+        <Mentor data={[data?.mentorship, data?.coMentorship]} />
       </section>
       <section className="mt-5 grid grid-cols-1 gap-6">
         <Timeline />

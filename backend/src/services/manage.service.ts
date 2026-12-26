@@ -35,7 +35,11 @@ const IMPORTS = {
     columns: ['group', 'mentorEmail', 'topicTitle', 'topicLink'],
     schema: z.object({
       group,
-      mentorEmail: email,
+      // nhóm 2 mentor thì ghi 2 email cách nhau dấu phẩy
+      mentorEmail: z
+        .string()
+        .transform((value) => value.split(',').map((item) => item.trim()))
+        .pipe(z.array(email).min(1).max(2, 'Mỗi nhóm tối đa 2 mentor')),
       topicTitle: text('tên đề', 255),
       topicLink: text('link đề', 255).url('Link đề không hợp lệ'),
     }),
@@ -115,15 +119,19 @@ const importRow = {
     else await tx.mentorship.create({ data: { ...data, mentorId: user.id } });
   },
   teams: async (tx: Tx, row: any) => {
-    const mentorship = await tx.mentorship.findFirst({ where: { mentor: { email: row.mentorEmail } } });
-    if (!mentorship) fail(`Chưa có mentor ${row.mentorEmail}, hãy nhập danh sách mentor trước`);
+    const ids: string[] = [];
+    for (const mentorEmail of row.mentorEmail) {
+      const found = await tx.mentorship.findFirst({ where: { mentor: { email: mentorEmail } } });
+      if (!found) fail(`Chưa có mentor ${mentorEmail}, hãy nhập danh sách mentor trước`);
+      ids.push(found!.id);
+    }
     const found = await tx.topic.findFirst({ where: { title: row.topicTitle } });
     // link Google Drive phải ở dạng /preview mới hiện được trên web
     const filePath = row.topicLink.replace(/(drive\.google\.com\/file\/d\/[^/]+)\/view.*$/, '$1/preview');
     const topic = found
       ? await tx.topic.update({ where: { id: found.id }, data: { filePath } })
       : await tx.topic.create({ data: { title: row.topicTitle, filePath } });
-    const data = { mentorshipId: mentorship!.id, topicId: topic.id };
+    const data = { mentorshipId: ids[0], coMentorshipId: ids[1] ?? null, topicId: topic.id };
     await tx.team.upsert({ where: { group: row.group }, update: data, create: { ...data, group: row.group } });
   },
   candidates: async (tx: Tx, row: any) => {

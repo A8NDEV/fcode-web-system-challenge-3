@@ -53,11 +53,13 @@ model Team {
   group           Int              @unique @db.Int
   name            String?          @unique @db.VarChar(255)
   mentorshipId    String           @map("mentorship_id") @db.VarChar(36)
+  coMentorshipId  String?          @map("co_mentorship_id") @db.VarChar(36)
   leaderId        String?          @unique @map("leader_id") @db.VarChar(36)
   topicId         String           @map("topic_id") @db.VarChar(36)
   mentorNote      String?          @map("mentor_note") @db.Text
   reportLink      String?          @map("report_link") @db.Text
   mentorship      Mentorship       @relation("MentorshipToTeam", fields: [mentorshipId], references: [id])
+  coMentorship    Mentorship?      @relation("CoMentorshipToTeam", fields: [coMentorshipId], references: [id])
   leader          Candidate?       @relation("TeamLeader", fields: [leaderId], references: [id])
   topic           Topic            @relation(fields: [topicId], references: [id])
   candidates      Candidate[]      @relation("CandidateToTeam")
@@ -77,6 +79,7 @@ model Mentorship {
   phone    String @db.VarChar(12)
   mentor   User   @relation("MentorToMentorship", fields: [mentorId], references: [id])
   teams    Team[] @relation("MentorshipToTeam")
+  coTeams  Team[] @relation("CoMentorshipToTeam")
 
   @@map("mentorship")
 }

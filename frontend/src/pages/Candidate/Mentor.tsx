@@ -1,12 +1,21 @@
 import { Facebook, MessageCircle, Phone } from 'lucide-react';
 import type { MentorshipType } from '~/types/team.types';
-const Mentor = ({ data }: { data: MentorshipType | undefined }) => {
+const Mentor = ({ data }: { data: (MentorshipType | null | undefined)[] }) => {
+  const mentors = data.filter((item): item is MentorshipType => !!item);
   return (
     <section className="col-span-16 xl:col-span-4">
-      <div
-        className="overflow-hidden rounded-lg border border-gray-200/70 bg-white shadow-xs transition-all lg:sticky lg:top-28"
-        id="mentor"
-      >
+      <div className="space-y-4 lg:sticky lg:top-28" id="mentor">
+        {(mentors.length ? mentors : [undefined]).map((mentor, index) => (
+          <MentorCard key={mentor?.id ?? index} data={mentor} />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const MentorCard = ({ data }: { data: MentorshipType | undefined }) => {
+  return (
+      <div className="overflow-hidden rounded-lg border border-gray-200/70 bg-white shadow-xs transition-all">
         <div className="border-b border-gray-200/70 bg-linear-to-br from-gray-50/80 to-white px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div>
@@ -68,11 +77,10 @@ const Mentor = ({ data }: { data: MentorshipType | undefined }) => {
         </div>
         <div className="border-t border-gray-200/70 bg-linear-to-br from-red-50/50 to-white px-5 py-4 sm:px-6">
           <p className="text-xs leading-relaxed text-red-600">
-            <span className="font-semibold">Lưu ý:</span> Vui lòng add mentor của bạn vào nhóm của bạn.
+            <span className="font-semibold">Lưu ý:</span> Vui lòng add mentor này vào nhóm của bạn.
           </p>
         </div>
       </div>
-    </section>
   );
 };
 

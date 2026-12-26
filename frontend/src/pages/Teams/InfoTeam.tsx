@@ -39,7 +39,8 @@ const TopicTeam = ({ team }: { team: TeamType }) => {
           <div className="flex-1">
             <p className="text-xs font-medium text-gray-500">Mentor</p>
             <p className="text-primary mt-0.5 text-sm font-semibold">
-              {team.mentorship?.mentor?.fullName || 'Chưa có mentor'}
+              {[team.mentorship, team.coMentorship].flatMap((item) => item?.mentor?.fullName ?? []).join(', ') ||
+                'Chưa có mentor'}
             </p>
           </div>
         </div>

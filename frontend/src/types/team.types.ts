@@ -46,6 +46,7 @@ export type TeamType = {
   reportLink: string | null;
   candidates: CandidateType[];
   mentorship: MentorshipType;
+  coMentorship: MentorshipType | null;
   leader: LeaderType;
   topic: TopicType;
   schedulePresent: SchedulePresent;
